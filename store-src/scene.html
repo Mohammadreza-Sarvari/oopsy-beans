@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<!-- Composes Chrome Web Store images. Render with scripts/build-assets.sh.
+     ?v=shot1 | shot2 | shot3 | shot4 (1280x800 each) | tile (440x280) | marquee (1400x560) -->
+<html><head><meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif; color: #2B2233; background: #FFF3E0; position: relative; }
+  .abs { position: absolute; }
+  .bean { position: absolute; }
+  .bean svg, .prop svg, .ghost svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .ko-eyes, .mouth-ko, .mouth-o { display: none; }
+  .scared .mouth-smile { display: none; } .scared .mouth-o { display: inline; }
+  .ko .open-eyes, .ko .mouth-smile, .ko .mouth-o { display: none; }
+  .ko .ko-eyes, .ko .mouth-ko { display: inline; }
+  .charred .torso { fill: #3B3640; } .charred .leg, .charred .arm { fill: #2A2630; stroke: #2A2630; }
+  .leg { transform-box: fill-box; transform-origin: 50% 0; }
+  .arm-front { transform-box: fill-box; transform-origin: 0 0; } .arm-back { transform-box: fill-box; transform-origin: 100% 0; }
+  .walk .leg-l { transform: rotate(-20deg); } .walk .leg-r { transform: rotate(20deg); }
+  .carried .arm-front { transform: rotate(-125deg); } .carried .arm-back { transform: rotate(125deg); }
+  .carried .leg-l { transform: rotate(-15deg); } .carried .leg-r { transform: rotate(25deg); }
+  .carried .shadow, .noshadow .shadow { display: none; }
+  .bubble { position: absolute; transform: translateX(-50%); background: #fff; border: 2.5px solid #2B2233; border-radius: 14px;
+            box-shadow: 0 3px 0 #2B2233; padding: 7px 13px; white-space: nowrap; font-weight: 800; font-size: 17px; }
+  .bubble::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -7px; border: 7px solid transparent; border-top-color: #2B2233; }
+  .pop { position: absolute; font-weight: 900; color: #FFD23F; -webkit-text-stroke: 2.5px #2B2233; paint-order: stroke fill; transform: rotate(-8deg); }
+
+  /* fake browser window */
+  .browser { position: absolute; background: #fff; border: 3px solid #2B2233; border-radius: 18px; box-shadow: 0 8px 0 #2B2233; overflow: hidden; }
+  .chrome { height: 44px; background: #F2ECE4; border-bottom: 3px solid #2B2233; display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+  .dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #2B2233; }
+  .url { margin-left: 14px; flex: 1; height: 26px; border-radius: 13px; background: #fff; border: 2px solid #2B2233; font-size: 13px; padding: 3px 12px; color: #7A6F84; }
+  .page { position: absolute; inset: 47px 0 0 0; padding: 34px 48px; }
+  .ph { height: 14px; border-radius: 7px; background: #ECE6DE; margin: 13px 0; }
+  .ph.h { height: 30px; width: 55%; background: #DCD3C8; margin-bottom: 24px; }
+  .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 0; }
+
+  .headline { position: absolute; }
+  .headline h1 { margin: 0; font-size: 64px; line-height: 1; font-weight: 900; letter-spacing: -1.5px; }
+  .headline h1 span { color: #FF8A3D; }
+  .headline p { margin: 14px 0 0; font-size: 24px; font-weight: 700; color: #5D5168; max-width: 520px; line-height: 1.3; }
+  .cursor { position: absolute; width: 34px; height: 34px; }
+  .rope { position: absolute; width: 7px; margin-left: -3.5px; border-radius: 3px; box-shadow: 0 0 0 1.5px #2B2233;
+          background: repeating-linear-gradient(-50deg, #C08A4A 0 4px, #8A5C2A 4px 8px); }
+  .slash { position: absolute; height: 6px; border-radius: 3px; transform-origin: 0 50%;
+           background: linear-gradient(90deg, rgba(255,255,255,0), #fff 70%); box-shadow: 0 0 12px #9EE7FF, 0 0 4px #5FC8FF; }
+  .cliff { position: absolute; border: 3px solid #2B2233; border-bottom: 0; border-radius: 12px 12px 0 0;
+           background: linear-gradient(#5CC556 0 10px, #3E9B3A 10px 14px, #A27A55 14px); }
+  .name { position: absolute; transform: translateX(-50%); font-weight: 800; font-size: 17px; }
+</style></head>
+<body>
+<script src="../extension/characters.js"></script>
+<script>
+const { CAST, buildBean, buildGhost, buildProp } = OopsyCast;
+const byId = Object.fromEntries(CAST.map(c => [c.id, c]));
+const v = new URLSearchParams(location.search).get('v') || 'shot1';
+
+function el(cls, parent, css = {}) { const d = document.createElement('div'); d.className = cls; Object.assign(d.style, css); (parent || document.body).append(d); return d; }
+// x = left px, y = px above ground (ground = parent's bottom)
+function bean(parent, id, x, y, size, { cls = '', flip = false, rot = 0, lift = 0, scale = '' } = {}) {
+  const d = el('bean ' + cls, parent, { left: x + 'px', bottom: y + 'px', width: size + 'px', height: size * 1.3 + 'px' });
+  const inner = el('', d, { position: 'absolute', inset: 0, transformOrigin: '50% 100%',
+    transform: `${flip ? 'scaleX(-1)' : ''} translateY(${-lift}px) rotate(${rot}deg) ${scale}` });
+  inner.append(buildBean(byId[id]));
+  return d;
+}
+function prop(parent, name, x, y, w, h, extra = '') {
+  const d = el('prop', parent, { position: 'absolute', left: x + 'px', bottom: y + 'px', width: w + 'px', height: h + 'px', transform: extra });
+  d.append(buildProp(name)); return d;
+}
+function bubble(parent, text, cx, y) { const b = el('bubble', parent, { left: cx + 'px', bottom: y + 'px' }); b.textContent = text; return b; }
+function pop(parent, text, x, y, size, color) { const p = el('pop', parent, { left: x + 'px', bottom: y + 'px', fontSize: size + 'px', color: color || '#FFD23F' }); p.textContent = text; }
+function ghost(parent, id, x, y, w) { const g = el('ghost', parent, { position: 'absolute', left: x + 'px', bottom: y + 'px', width: w + 'px', height: w * 1.2 + 'px', opacity: .95 }); g.append(buildGhost(byId[id])); return g; }
+function stars(parent, cx, y, size) { [[-1, 0], [0, 6], [1, 0]].forEach(([i, dy]) => prop(parent, 'star', cx + i * size * 0.9 - size / 2, y + dy, size, size)); }
+function cursor(parent, x, y) {
+  const NS = 'http://www.w3.org/2000/svg'; const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 24 24');
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V10m0-.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1.2a5 5 0 0 1-3.9-1.9L4.3 14.6a1.5 1.5 0 0 1 2.3-1.9L9 15V11');
+  p.setAttribute('fill', '#fff'); p.setAttribute('stroke', '#2B2233'); p.setAttribute('stroke-width', '1.6'); p.setAttribute('stroke-linejoin', 'round'); s.append(p);
+  const c = el('cursor', parent, { left: x + 'px', bottom: y + 'px' }); c.append(s);
+}
+function browser(x, y, w, h, url) {
+  const b = el('browser', document.body, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  const ch = el('chrome', b); ['#FF6B6B', '#FFD23F', '#5BD16B'].forEach(c => el('dot', ch, { background: c }));
+  el('url', ch).textContent = url;
+  const page = el('page', b); el('ph h', page); [92, 86, 97, 74, 89, 63, 94, 80].forEach(w => el('ph', page, { width: w + '%' }));
+  return el('ground', b);
+}
+function headline(x, y, title, sub) {
+  const hd = el('headline', document.body, { left: x + 'px', top: y + 'px' });
+  const h = document.createElement('h1'); h.innerHTML = title; hd.append(h);
+  if (sub) { const p = document.createElement('p'); p.textContent = sub; hd.append(p); }
+}
+
+if (v === 'shot1') {
+  headline(64, 56, 'Oopsy <span>Beans</span>', 'Clumsy little beans wander along the bottom of every web page.');
+  const g = browser(64, 250, 1152, 500, 'https://your-favourite-website.com');
+  const S = 90;
+  bean(g, 'pip', 70, 0, S, { cls: 'walk' }); bubble(g, 'What could go wrong?', 70 + S / 2, S * 1.3 + 14);
+  bean(g, 'mabel', 300, 0, S, { cls: 'scared' }); prop(g, 'button', 400, 0, 56, 41); bubble(g, 'What does THIS do?', 300 + S / 2, S * 1.3 + 14);
+  prop(g, 'banana', 720, 0, 54, 27, 'rotate(18deg)');
+  bean(g, 'thud', 600, 0, S, { cls: 'ko noshadow', rot: -90, lift: S * 0.3 }); stars(g, 520, 75, 22); pop(g, 'WHUMP!', 640, 110, 36);
+  bean(g, 'noodle', 830, 0, S, { cls: 'scared' }); prop(g, 'pot', 852, 210, 50, 58, 'rotate(-12deg)'); pop(g, '!', 900, 150, 40, '#FF4D6D');
+  bean(g, 'gloop', 1010, 0, S, { cls: 'walk', flip: true });
+} else if (v === 'shot2') {
+  headline(64, 56, 'Poke them. <span>Throw them.</span>', 'A dozen ways to oops, one ghostly safety tip, then they’re back for more.');
+  const g = browser(64, 250, 1152, 500, 'https://definitely-safe-website.org');
+  const S = 90;
+  bean(g, 'bix', 140, 230, S, { cls: 'carried scared' }); cursor(g, 172, 330); bubble(g, 'Put me down!', 140 + S / 2, 230 + S * 1.3 + 14);
+  bean(g, 'pip', 420, 230, S, { cls: 'scared noshadow' }); prop(g, 'balloon', 480, 270, 40, 100); bubble(g, 'Is this how planes work?', 400, 380);
+  bean(g, 'mabel', 640, 0, S, { cls: 'ko charred' }); stars(g, 685, 130, 22); pop(g, 'ZZZAP!', 600, 150, 40, '#7DF9FF'); prop(g, 'button', 740, 0, 56, 41);
+  ghost(g, 'thud', 900, 140, 80); bubble(g, 'Watch your step!', 940, 250);
+  bean(g, 'thud', 880, 0, S, { cls: 'ko noshadow', rot: 90, lift: S * 0.3, scale: '' });
+} else if (v === 'shot3') {
+  headline(64, 56, 'Cut the rope. <span>Mind the anvil.</span>', 'Beans climb, beans get squashed, beans pop if you hold on too long.');
+  const g = browser(64, 250, 1152, 500, 'https://totally-normal-news.net');
+  const S = 90;
+  // left rope: just cut, bean falling
+  el('rope', g, { left: '60px', bottom: '290px', height: '160px' });
+  el('slash', g, { left: '10px', bottom: '300px', width: '150px', transform: 'rotate(-10deg)' });
+  cursor(g, 150, 262); pop(g, 'SNIP!', 80, 320, 34, '#9EE7FF');
+  bean(g, 'ziggy', 60 - S / 2, 150, S, { cls: 'scared noshadow' }); bubble(g, 'Nooooo!', 150, 290);
+  // anvil
+  bean(g, 'slate', 300, 0, S, { cls: 'ko noshadow', scale: 'scale(1.5,.22)' });
+  prop(g, 'anvil', 295, 22, 100, 70); pop(g, 'CLANG!', 280, 110, 38, '#DDE3EA');
+  // pumped up
+  bean(g, 'fizz', 545, 0, S, { cls: 'scared', scale: 'scale(1.6,1.4)' }); bubble(g, 'I’m gonna POP!', 590, 190);
+  // Noodle off the cliff
+  el('cliff', g, { left: '720px', bottom: '0', width: '190px', height: '150px' });
+  bean(g, 'noodle', 912, 150, S, { cls: 'scared noshadow' }); bubble(g, 'Uh oh.', 957, 290);
+  prop(g, 'book', 880, 290, 45, 30, 'rotate(-35deg)');
+  // right rope: climbing
+  el('rope', g, { left: '1092px', bottom: '0', height: '450px' });
+  bean(g, 'rosie', 1092 - S / 2, 190, S, { cls: 'carried noshadow', flip: true }); bubble(g, 'Nice view!', 1060, 330);
+} else if (v === 'shot4') {
+  headline(64, 56, 'Meet the <span>cast</span>', 'Twenty clumsy beans. Twenty bad ideas.');
+  const S = 84;
+  const g = el('ground', document.body, { bottom: '0' });
+  CAST.forEach((c, i) => {
+    const row = i < 10 ? 1 : 0;
+    const x = 90 + (i % 10) * 112;
+    const y = 80 + row * 270;
+    bean(g, c.id, x, y, S, { cls: i % 3 ? '' : 'walk', flip: i % 2 === 1 });
+    const n = el('name', g, { left: x + S / 2 + 'px', bottom: y - 34 + 'px' }); n.textContent = c.name;
+  });
+} else if (v === 'tile') {
+  document.body.style.background = '#FF8A3D';
+  headline(28, 30, '<span style="color:#fff">Oopsy</span> Beans', '');
+  const t = document.querySelector('.headline h1'); t.style.fontSize = '50px';
+  const sub = el('', document.body, { position: 'absolute', left: '30px', top: '90px', fontSize: '19px', fontWeight: 800, color: '#2B2233', width: '230px', lineHeight: 1.25 });
+  sub.textContent = 'Clumsy critters for every web page.';
+  const g = el('ground', document.body);
+  bean(g, 'gloop', 245, 18, 74, { cls: 'walk' });
+  bean(g, 'mabel', 330, 18, 74, { cls: 'scared' }); prop(g, 'pot', 346, 150, 42, 49, 'rotate(-12deg)');
+  prop(g, 'banana', 50, 18, 46, 23); bean(g, 'thud', 160, 18, 74, { cls: 'ko noshadow', rot: -90, lift: 22 }); stars(g, 95, 70, 18);
+  el('', document.body, { position: 'absolute', left: 0, right: 0, bottom: 0, height: '18px', background: '#2B2233' });
+} else if (v === 'marquee') {
+  headline(80, 150, 'Oopsy <span>Beans</span>', 'Clumsy little beans wander your web pages. Poke one. Watch it oops.');
+  const g = el('ground', document.body, { bottom: '40px' });
+  el('', document.body, { position: 'absolute', left: 0, right: 0, bottom: 0, height: '40px', background: '#2B2233' });
+  const S = 110;
+  bean(g, 'pip', 720, 0, S, { cls: 'walk' }); bubble(g, 'Safety third!', 720 + S / 2, S * 1.3 + 16);
+  prop(g, 'banana', 860, 0, 60, 30); bean(g, 'thud', 1000, 0, S, { cls: 'ko noshadow', rot: -90, lift: 33 }); stars(g, 900, 95, 24);
+  bean(g, 'noodle', 1180, 0, S, { cls: 'scared' }); prop(g, 'pot', 1205, 260, 60, 70, 'rotate(-12deg)');
+}
+</script>
+</body></html>

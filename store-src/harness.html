@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Oopsy Beans harness</title>
+<style>
+  body { margin: 0; font: 16px/1.6 Georgia, serif; color: #333; background: #fafafa; }
+  main { max-width: 760px; margin: 40px auto; padding: 0 24px; }
+  h1 { font: 700 34px/1.2 system-ui, sans-serif; } .ph { height: 14px; background: #e6e6e6; border-radius: 7px; margin: 12px 0; }
+  #log { position: fixed; top: 0; right: 0; background: #fee; color: #900; font: 12px monospace; white-space: pre-wrap; max-width: 50%; }
+</style>
+<script>
+  // Minimal chrome.* shim so the content script runs outside an extension.
+  const params = new URLSearchParams(location.search);
+  // Headless virtual time doesn't drive rAF; use a timer so screenshots advance.
+  if (params.has('timerRaf')) { window.requestAnimationFrame = fn => setTimeout(() => fn(performance.now()), 16); window.cancelAnimationFrame = id => clearTimeout(id); }
+  const log = []; const show = () => { const d = document.getElementById('log'); if (d) d.textContent = log.join('\n'); };
+  addEventListener('error', e => { log.push('ERR ' + e.message); show(); });
+  addEventListener('unhandledrejection', e => { log.push('REJ ' + (e.reason && e.reason.stack || e.reason)); show(); });
+  const cw = console.warn; console.warn = (...a) => { log.push('WARN ' + a.map(x => x && x.stack || x).join(' ')); show(); cw(...a); };
+  const store = { count: Number(params.get('count') || 4), size: Number(params.get('size') || 72), chaos: false };
+  let listener = null;
+  window.chrome = {
+    storage: {
+      sync: { get: async d => ({ ...d, ...store }), set: async () => {} },
+      local: { get: async d => ({ koCount: 0 }), set: async () => {} },
+      onChanged: { addListener() {} },
+    },
+    runtime: { onMessage: { addListener(fn) { listener = fn; } } },
+  };
+  window.__chaos = () => listener && listener({ type: 'oopsy:chaos' }, {}, () => {});
+  const chaosAt = Number(params.get('chaosAt') || 0);
+  if (chaosAt) setTimeout(() => window.__chaos(), chaosAt);
+  // ?gag=anvil&gagAt=2500 runs one named mishap on the first bean that's on screen
+  if (params.has('gag')) setTimeout(() => window.__oopsyGag(params.get('gag')), Number(params.get('gagAt') || 2500));
+</script>
+</head><body>
+<div id="log"></div>
+<main>
+  <h1>A perfectly ordinary web page</h1>
+  <div class="ph" style="width:92%"></div><div class="ph" style="width:85%"></div><div class="ph" style="width:96%"></div>
+  <div class="ph" style="width:70%"></div><div class="ph" style="width:88%"></div><div class="ph" style="width:60%"></div>
+</main>
+<script src="../extension/characters.js"></script>
+<script src="../extension/content.js"></script>
+</body></html>

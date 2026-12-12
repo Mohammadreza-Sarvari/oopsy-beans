@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Oopsy Beans</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="" width="36" height="36">
+    <div>
+      <h1>Oopsy Beans</h1>
+      <p class="sub"><span id="oopsies">0</span> oopsies witnessed</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <label class="row">
+      <span>Beans on</span>
+      <input type="checkbox" id="enabled" class="switch">
+    </label>
+    <label class="row" id="siteRow">
+      <span id="siteLabel">Allowed on this site</span>
+      <input type="checkbox" id="site" class="switch">
+    </label>
+    <label class="row">
+      <span>Swipe to slice 🔪</span>
+      <input type="checkbox" id="slice" class="switch">
+    </label>
+    <label class="row">
+      <span>Climbing ropes 🪢</span>
+      <input type="checkbox" id="ropes" class="switch">
+    </label>
+    <label class="row">
+      <span>Spontaneous mishaps</span>
+      <input type="checkbox" id="chaos" class="switch">
+    </label>
+  </section>
+
+  <section class="card">
+    <label class="slider">
+      <span>How many <output id="countOut">12</output></span>
+      <input type="range" id="count" min="6" max="20" step="1">
+    </label>
+    <label class="slider">
+      <span>Bean size <output id="sizeOut">60</output></span>
+      <input type="range" id="size" min="40" max="86" step="2">
+    </label>
+  </section>
+
+  <section class="card scenes">
+    <span class="label">Scenery</span>
+    <div id="scenePicker" class="scene-picker" role="radiogroup" aria-label="Scenery"></div>
+  </section>
+
+  <div class="actions">
+    <button id="chaosBtn" type="button">Cause chaos!</button>
+    <button id="tossBtn" type="button" title="Launch every bean into the air, then swipe to slice them">Toss 'em! 🔪</button>
+  </div>
+  <p id="note" class="note" hidden></p>
+
+  <section>
+    <h2>Meet the beans</h2>
+    <div id="roster" class="roster"></div>
+  </section>
+
+  <footer>Click to poke. Hold to pump up. Drag, shake or throw at your own risk.</footer>
+
+  <script src="characters.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
