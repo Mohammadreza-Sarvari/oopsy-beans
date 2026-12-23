@@ -11,7 +11,7 @@ A Chrome extension (Manifest V3) where twenty original, very clumsy bean charact
 
 The characters and gags are original. They are inspired by the general "clumsy cartoon critter" genre and do not use any existing franchise's characters or art.
 
-![Uploading image.png…]()
+<img src="https://lh3.googleusercontent.com/92vDOOsARwyrG4RwOV3qiDDxDpoVk079309WPhKhkG4bbghI3-lW0Q-BgL9iXkbeHDhn7_aomzq9nboZrL4ygkPD=s1600-w1600-h1000" />
 
 
 ## Project layout
